@@ -99,6 +99,13 @@ jobs:
         POST_PUBLIC: ${{ steps.should_post.outputs.should_post_public }}
       run: python post_to_telegram.py
 
+    - name: Post to MAX
+      if: success()
+      env:
+        MAX_BOT_TOKEN: ${{ secrets.MAX_BOT_TOKEN }}
+        MAX_CHANNEL_ID: ${{ secrets.MAX_CHANNEL_ID }}
+      run: python post_to_max.py
+
     - name: Update last post timestamps
       if: always() && (steps.should_post.outputs.should_post_private == 'true' || steps.should_post.outputs.should_post_public == 'true')
       run: |
@@ -138,6 +145,7 @@ jobs:
         git add -f results/last_post_private.json 2>/dev/null || true
         git add -f results/last_post_public.json 2>/dev/null || true
         git add -f results/last_post_result.json 2>/dev/null || true
+        git add -f results/last_post_max.json 2>/dev/null || true
 
         if git diff --cached --quiet; then
           echo "No changes"
@@ -165,4 +173,5 @@ jobs:
           results/last_post_private.json
           results/last_post_public.json
           results/last_post_result.json
+          results/last_post_max.json
         retention-days: 3
